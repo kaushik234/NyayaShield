@@ -1,0 +1,15 @@
+<nav>
+    <% if (user) { %>
+        <span>Logged in as <%= user.email %></span> |
+        <a href="/logout">Logout</a> |
+        <a href="/templates">Legal Templates</a>
+    <% } %>
+</nav>
+<section>
+  <h1>Legal Templates</h1>
+  <ul>
+    <% templates.forEach(function(t){ %>
+      <li><strong><%= t.name %></strong><pre><%= t.content %></pre></li>
+    <% }) %>
+  </ul>
+</section>

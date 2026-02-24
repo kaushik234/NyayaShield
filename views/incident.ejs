@@ -1,0 +1,61 @@
+<nav>
+    <% if (user) { %>
+        <span>Logged in as <%= user.email %></span> |
+        <a href="/logout">Logout</a> |
+        <a href="/templates">Legal Templates</a>
+    <% } %>
+</nav>
+<section>
+  <h1>Incident Details</h1>
+  <p><strong>Description:</strong> <%= incident.description %></p>
+  <p><strong>Timestamp:</strong> <%= new Date(incident.timestamp).toLocaleString() %></p>
+  <% if (incident.attachments && incident.attachments.length) { %>
+    <p><strong>Attachments:</strong></p>
+    <ul>
+      <% incident.attachments.forEach(function(a){ 
+           const ext = a.split('.').pop().toLowerCase();
+      %>
+        <li class="card">
+          <% if (["png","jpg","jpeg","gif"].includes(ext)) { %>
+            <img src="/<%= a.replace(/\\\\/g,'/') %>" style="max-width:200px;"><br>
+          <% } else if (["mp3","wav","ogg"].includes(ext)) { %>
+            <audio controls src="/<%= a.replace(/\\\\/g,'/') %>"></audio><br>
+          <% } else if (ext === 'pdf') { %>
+            <a href="/<%= a.replace(/\\\\/g,'/') %>" target="_blank">View PDF</a><br>
+          <% } %>
+          <a href="/<%= a.replace(/\\\\/g,'/') %>" download><%= a.split('/').pop() %></a>
+        </li>
+      <% }); %>
+    </ul>
+  <% } %>
+  <form id="analyzeForm" method="POST" action="/analyze">
+    <input type="hidden" name="text" value="<%= incident.description %>">
+    <input type="hidden" name="incidentId" value="<%= incident.id %>">
+    <button type="submit">Run AI Analysis</button>
+  </form>
+  <div id="analysisResult"></div>
+  <% if (incident.analysis) { %>
+    <div class="analysis card">
+      <h3>Previous AI Analysis</h3>
+      <p>Type: <%= incident.analysis.type %> (score <%= incident.analysis.score.toFixed(2) %>)</p>
+      <p>Possible company policy violations: <%= incident.analysis.violations.join(', ') %></p>
+      <p>Suggested actions: <%= incident.analysis.actions.join(', ') %></p>
+    </div>
+  <% } %>
+  <a href="/incident/<%= incident.id %>/pdf" target="_blank"><button>Download PDF Report</button></a>
+</section>
+<script>
+const form = document.getElementById('analyzeForm');
+form.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const formData = new FormData(form);
+  const res = await fetch('/analyze', {method:'POST', body: formData});
+  const data = await res.json();
+  document.getElementById('analysisResult').innerHTML =
+    `<div class="analysis card">` +
+    `<p>Type: ${data.type} (score ${data.score.toFixed(2)})</p>`+
+    `<p>Possible company policy violations: ${data.violations.join(', ')}</p>`+
+    `<p>Suggested actions: ${data.actions.join(', ')}</p>`+
+    `</div>`;
+});
+</script>

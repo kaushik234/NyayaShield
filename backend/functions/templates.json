@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Cease and Desist",
+    "content": "[Sender's Name]\n[Sender's Address]\n\n[Date]\n\n[Recipient's Name]\n[Recipient's Address]\n\nDear [Recipient],\n\nThis letter is to formally notify you that..."
+  },
+  {
+    "name": "Police Report Request",
+    "content": "To whom it may concern,\n\nI am writing to request an official police report regarding the incident that occurred on [date]...."
+  }
+]

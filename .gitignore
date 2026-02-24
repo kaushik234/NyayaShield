@@ -1,0 +1,9 @@
+# Node modules
+/backend/functions/node_modules/
+
+# Flutter build
+/frontend/build/
+
+# Firebase service accounts or config
+**/google-services.json
+**/GoogleService-Info.plist

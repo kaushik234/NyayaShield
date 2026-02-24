@@ -1,0 +1,42 @@
+<nav id="mainNav">
+    <% if (user) { %>
+        <span>Logged in as <%= user.email %></span>
+        <div>
+            <a href="/templates">Legal Templates</a>
+            <a href="/logout">Logout</a>
+            <span class="toggle-btn" id="themeToggle">🌙</span>
+        </div>
+    <% } %>
+</nav>
+<script>
+(function(){
+  const toggle = document.getElementById('themeToggle');
+  const body = document.body;
+  function update(){
+    const dark = localStorage.getItem('dark')==='true';
+    body.classList.toggle('dark', dark);
+    document.getElementById('mainNav').classList.toggle('dark', dark);
+    toggle.textContent = dark?'☀️':'🌙';
+  }
+  toggle.addEventListener('click', ()=>{
+    const dark = body.classList.toggle('dark');
+    localStorage.setItem('dark', dark);
+    update();
+  });
+  update();
+})();
+</script>
+<section>
+  <h1>Your Incidents</h1>
+  <a href="/incident/new"><button>Log New Incident</button></a>
+  <ul id="incidentList">
+    <% incidents.forEach(function(i){ %>
+      <li class="card"><a href="/incident/<%= i.id %>"><%= i.description %></a>
+        <% if (i.analysis) { %>
+          <span class="analysis-tag"><%= i.analysis.type %></span>
+        <% } %>
+        (<%= new Date(i.timestamp).toLocaleString() %>)
+      </li>
+    <% }); %>
+  </ul>
+</section>

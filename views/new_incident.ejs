@@ -1,0 +1,84 @@
+<nav id="mainNav">
+    <% if (user) { %>
+        <span>Logged in as <%= user.email %></span>
+        <div>
+            <a href="/templates">Legal Templates</a>
+            <a href="/logout">Logout</a>
+            <span class="toggle-btn" id="themeToggle">🌙</span>
+        </div>
+    <% } %>
+</nav>
+<script>
+(function(){
+  const toggle = document.getElementById('themeToggle');
+  const body = document.body;
+  function update(){
+    const dark = localStorage.getItem('dark')==='true';
+    body.classList.toggle('dark', dark);
+    document.getElementById('mainNav').classList.toggle('dark', dark);
+    toggle.textContent = dark?'☀️':'🌙';
+  }
+  toggle.addEventListener('click', ()=>{
+    const dark = body.classList.toggle('dark');
+    localStorage.setItem('dark', dark);
+    update();
+  });
+  update();
+})();
+</script>
+<section>
+  <h1>New Incident</h1>
+  <form method="POST" enctype="multipart/form-data">
+    <label>Description:</label><br>
+    <textarea name="description" rows="4" placeholder="Describe incident"></textarea><br>
+    <label>Attachments:</label><br>
+    <input type="file" name="files" multiple id="filesInput"><br>
+    <div id="previews"></div>
+    <button type="submit">Submit</button>
+    <script>
+      document.getElementById('filesInput').addEventListener('change', function(){
+        const previews = document.getElementById('previews');
+        previews.innerHTML = '';
+        Array.from(this.files).forEach(file=>{
+          const ext = file.name.split('.').pop().toLowerCase();
+          const url = URL.createObjectURL(file);
+          let html = '<div class="card">';
+          if (['png','jpg','jpeg','gif'].includes(ext)) {
+            html += `<img src="${url}" style="max-width:200px;"><br>`;
+          } else if (['mp3','wav','ogg'].includes(ext)) {
+            html += `<audio controls src="${url}"></audio><br>`;
+          } else if (ext==='pdf') {
+            html += `<span>PDF selected</span><br>`;
+          }
+          html += file.name + '</div>';
+          previews.innerHTML += html;
+        });
+      });
+    </script>
+  </form>
+</section>
+<script>
+const filesInput = document.getElementById('filesInput');
+const previews = document.getElementById('previews');
+filesInput.addEventListener('change', () => {
+  previews.innerHTML = '';
+  Array.from(filesInput.files).forEach(file=>{
+    const p = document.createElement('p');
+    p.textContent = file.name;
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.style.maxWidth='200px';
+      img.style.display='block';
+      p.appendChild(img);
+    }
+    if (file.type.startsWith('audio/')) {
+      const audio = document.createElement('audio');
+      audio.controls=true;
+      audio.src = URL.createObjectURL(file);
+      p.appendChild(audio);
+    }
+    previews.appendChild(p);
+  });
+});
+</script>
